@@ -387,7 +387,16 @@ footer a{color:var(--muted)}
 
   // ---------- returning visitor who already signed up ----------
   const mine = store.get('crews_wl');
-  if (mine && mine.code && (!code || code === mine.code)) showDone(mine, true);
+  // the plain /join/ link always shows the sign-up form (it's the link in bios and signatures);
+  // someone who signed up on this device gets a small link back to their crew instead of being sent there
+  if (mine && mine.code && code === mine.code) showDone(mine, true);
+  else if (mine && mine.code && !code) {
+    const back = document.createElement('p');
+    back.className = 'fine'; back.style.margin = '0 0 14px'; back.style.textAlign = 'left';
+    back.innerHTML = 'Already signed up on this device? <a href="#" id="mycrew">See your crew\'s link</a>';
+    $('form').insertBefore(back, $('form').firstChild);
+    $('mycrew').addEventListener('click', e => { e.preventDefault(); showDone(mine, true); });
+  }
 
   // ---------- sign up ----------
   $('form').addEventListener('submit', async e => {
